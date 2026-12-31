@@ -20,6 +20,7 @@ data/*.db
 data/*.db-*
 data/uploads/
 data/runtime/
+!data/.gitkeep
 
 # Isolated browser profile (must stay outside the repo)
 browser-profile/

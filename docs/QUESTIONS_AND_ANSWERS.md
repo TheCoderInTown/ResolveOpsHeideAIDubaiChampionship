@@ -32,8 +32,8 @@ This file keeps a traceable history. Earlier decisions are not deleted. Official
 
 - Asked by: AI
 - Question: Please sign in to the championship portal in the isolated browser. Type the credentials yourself. Do not paste them into chat.
-- Answer: pending
-- Status: unanswered
+- Answer: Heidi signed in to the Dubai Chambers portal and the Howspace championship workspace.
+- Status: answered
 
 ### 2026-12-31 — Importer interviews
 
@@ -50,17 +50,27 @@ This file keeps a traceable history. Earlier decisions are not deleted. Official
 - Answer: pending
 - Status: unanswered
 
+### 2026-12-31 — Hosting prices
+
+- Asked by: AI
+- Question: Which hosting and AI option may be purchased?
+- Answer: pending
+- Status: unanswered
+- Note: Prices are listed in docs/DEPLOYMENT.md. Nothing has been bought.
+
 ## Official application questions
 
 These are recorded only after they are read in the portal. Do not invent form fields.
 
 | Field or question | Source | Answer status | Notes |
 |---|---|---|---|
-| Not yet inspected | Portal | unanswered | Portal research not yet completed |
+| Submission deadline | Howspace FAQ, submission guide, Awards Platform | answered | 4 January 2027, 23:59 GST |
+| Required components | Howspace Submit page | answered | Prototype, pitch deck, 2-minute demo, 6-minute pitch |
+| Awards Platform field labels | Awards Platform form | unanswered | Form fields were not opened |
 
 ## Unresolved items
 
-- Portal deadline and submission fields
+- Awards Platform field labels
 - Heidi's shareable account of the delay
 - Hosting provider, AI provider and spending cap
 - Whether Martin is a registered team member

@@ -33,3 +33,6 @@ Uploaded or seeded documents are treated as data. Text inside a document cannot 
 - This MVP is not a certified customs, sanctions or security product.
 - Route and customs notes are decision support, not clearance advice.
 - A hosted demo depends on the chosen AI provider and spending cap.
+- Local demo passwords live in `.env` and must be replaced before any hosted use.
+- If hosted passwords are missing, the app falls back to built-in demo defaults. Set unique hosted values.
+- A daily AI request cap is stored in `usage_counters`.

@@ -7,7 +7,7 @@ This repository holds Resolve Ops, starting with Resolve Ops Logistics for the D
 ## Working rules
 
 - Preserve existing work. Do not overwrite unrelated files.
-- Use local Git only. Do not create a public remote or publish source without Martin's approval.
+- Do not create a public remote or publish source without Martin's approval. The approved remote is `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git`.
 - Do not force-push.
 - Do not store passwords, tokens, cookies, browser profiles or other secrets in Git, docs, logs or screenshots.
 - Keep `.env` out of version control. Use `.env.example` for templates.

@@ -6,6 +6,10 @@ When a shipping route is disrupted, the agent finds the affected shipments, comp
 
 This repository is the competition MVP for the Dubai Chamber Create AI Agents Championship. All shipment data in the demo is synthetic and labelled.
 
+## Source
+
+Clone from `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git`.
+
 ## Quick start
 
 1. Install Node.js 22 or later.
@@ -15,6 +19,7 @@ This repository is the competition MVP for the Dubai Chamber Create AI Agents Ch
 ```powershell
 npm install
 npm run setup
+npm run reset
 npm run dev
 ```
 
@@ -42,7 +47,10 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for the full setup.
 | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Demo script |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting and rollback |
 | [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) | Submission readiness |
+| [docs/pdf/handbook.pdf](docs/pdf/handbook.pdf) | Illustrated handbook |
+| [docs/pdf/quickstart.pdf](docs/pdf/quickstart.pdf) | Illustrated quick start |
+| [submission/pitch-deck.html](submission/pitch-deck.html) | Pitch deck |
 
 ## Status
 
-Project setup is in progress. The working application, tests and Heidi's PDF guides will be added as they are completed. Documentation describes implemented behaviour only.
+The local application, automated tests, Heidi guides and submission drafts are in place. The source can be cloned from GitHub. Hosting is not live. Heidi still needs to approve spend, record the videos and submit. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for pull-and-deploy steps.

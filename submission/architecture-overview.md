@@ -1,0 +1,13 @@
+# Architecture overview
+
+Resolve Ops Logistics is one Next.js application with a SQLite database.
+
+The browser talks to server routes. Those routes call the recovery agent. The agent calls a fixed tool list: read disruption, list shipments, match affected shipments, compare routes, check documents and create drafts.
+
+The rule engine decides feasibility. A paused route is rejected. A missing required document is rejected. A discharge-port mismatch is flagged. Costs and days come from stored route records with a source and date.
+
+If an AI key is configured, the model may inspect data and explain the result. It cannot invent the numbers used for the recommendation. If the model is unavailable, the app fails closed and offers a labelled recorded run.
+
+Approval is checked on the server. The simulated outbox stays empty until a signed-in user approves a draft.
+
+Each judge login creates a separate sandbox so two judges can work at once.

@@ -17,16 +17,16 @@ Last updated: 31 December 2026
 
 | ID | Task | Status |
 |---|---|---|
-| T1 | Local repository and documentation structure | in progress |
-| T2 | Isolated browser and read-only portal research | pending |
-| T3 | Freeze scope against portal rules | pending |
-| T4 | Synthetic data, tools, agent and approval gate | pending |
-| T5 | Dashboard and recovery interface | pending |
-| T6 | Automated tests | pending |
-| T7 | Hosting and AI price approval, then deploy | pending |
-| T8 | Deck, scripts and submission documents | pending |
-| T9 | Heidi handbook and quick-start PDFs | pending |
-| T10 | Clean verification and submission candidate tag | pending |
+| T1 | Local repository and documentation structure | done |
+| T2 | Isolated browser and read-only portal research | done |
+| T3 | Freeze scope against portal rules | done |
+| T4 | Synthetic data, tools, agent and approval gate | done |
+| T5 | Dashboard and recovery interface | done |
+| T6 | Automated tests | done |
+| T7 | Hosting and AI price approval, then deploy | GitHub clone ready; hosting still waiting for approval |
+| T8 | Deck, scripts and submission documents | done |
+| T9 | Heidi handbook and quick-start PDFs | done |
+| T10 | Clean verification and submission candidate tag | in progress |
 
 ## Milestones
 

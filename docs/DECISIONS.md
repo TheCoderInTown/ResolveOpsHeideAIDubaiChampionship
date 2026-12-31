@@ -49,11 +49,11 @@
 - Alternatives: treat 28 December as the close, which would make submission impossible.
 - Rationale: the official timeline and participant FAQ support 4 January. The official page also contains a conflicting FAQ answer.
 - Approval: working assumption, pending portal check
-- Status: active, unconfirmed
+- Status: confirmed on 31 December 2026 in Howspace, the submission guide and the Awards Platform public page
 
-## D-007 — Local Git only
+## D-007 — Git remote
 
 - Date: 2026-12-31
-- Decision: keep the repository local. Do not create a public remote without Martin's approval.
-- Approval: required by the project brief
-- Status: active
+- Decision: keep the repository local until Martin approved a remote. On 31 December 2026 Martin approved publishing to `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git` so a deploy agent can clone it.
+- Approval: Martin, 31 December 2026
+- Status: active. Hosting and spend still need separate approval.

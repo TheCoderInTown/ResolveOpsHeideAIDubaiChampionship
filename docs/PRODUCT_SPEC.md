@@ -1,6 +1,6 @@
 # Product specification
 
-Status: approved concept; implementation in progress
+Status: local MVP implemented.
 
 ## Personas
 
@@ -18,10 +18,10 @@ Heidi's delay of around 90 days is the starting story. It is not a measured prod
 
 Resolve Ops Logistics watches inbound shipments, detects disruption, and prepares a recovery the importer can approve.
 
-## Must-have features
+## Implemented features
 
 - Dashboard of shipments, risk and open recoveries
-- Shipment timeline and route map
+- Shipment timeline and schematic route map
 - Agent workspace showing steps, tools and sources
 - Document reading and mismatch checks on synthetic files
 - Route comparison by cost, arrival range, risk and feasibility
@@ -29,6 +29,7 @@ Resolve Ops Logistics watches inbound shipments, detects disruption, and prepare
 - Action history
 - Demo reset
 - Separate sandbox for each judge session
+- Labelled recorded-run fallback after an AI outage
 
 ## Out of scope for this version
 
@@ -36,6 +37,8 @@ Resolve Ops Logistics watches inbound shipments, detects disruption, and prepare
 - Live carrier tracking
 - Customs filing
 - Other Resolve Ops products
+- Import of a user's own shipment file
+- Live public weather or news feed
 
 ## User stories
 

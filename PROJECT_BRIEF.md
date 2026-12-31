@@ -42,7 +42,7 @@ All shipment, quote and document data in the demo is synthetic and labelled as s
 - No existing CRM, ERP, proprietary logistics dataset or live carrier integration.
 - Simulated data is allowed if clearly labelled and the agent performs a real workflow.
 - The competition portal is strictly read-only for this project.
-- No public remote repository without Martin's approval.
+- No public remote repository without Martin's approval. Martin approved `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git` on 31 December 2026.
 - No spending, hosting or external communication without approval.
 - Heidi submits the entry herself.
 

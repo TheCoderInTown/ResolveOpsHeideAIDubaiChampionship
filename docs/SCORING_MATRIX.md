@@ -1,6 +1,6 @@
 # Scoring matrix
 
-This matrix maps the planned entry to the participant FAQ weights. Update it after the portal check.
+Weights confirmed on the Howspace Submit page, 31 December 2026.
 
 | Criterion | Weight | What judges should see | Risk if weak |
 |---|---|---|---|
