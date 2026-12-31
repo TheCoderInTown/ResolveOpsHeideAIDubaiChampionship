@@ -14,9 +14,23 @@ export function getDb() {
   const file = dbPath();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
-  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
   migrate(db);
   return db;
+}
+
+/** All or nothing. The work must be synchronous. */
+export function transaction<T>(work: () => T): T {
+  const database = getDb();
+  database.exec("BEGIN IMMEDIATE");
+  try {
+    const result = work();
+    database.exec("COMMIT");
+    return result;
+  } catch (error) {
+    database.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 export function resetDbFile() {
@@ -161,5 +175,18 @@ function migrate(database: DatabaseSync) {
       day TEXT PRIMARY KEY,
       requests INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS session_usage (
+      session_id TEXT PRIMARY KEY,
+      requests INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS login_failures (
+      address TEXT NOT NULL,
+      failed_at TEXT NOT NULL
+    );
   `);
+  // Databases created before 1.0.0 do not have this column.
+  const columns = database.prepare("PRAGMA table_info(recommendations)").all() as Array<{ name: string }>;
+  if (!columns.some((column) => column.name === "explanation")) {
+    database.exec("ALTER TABLE recommendations ADD COLUMN explanation TEXT");
+  }
 }

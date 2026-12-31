@@ -37,7 +37,15 @@ flowchart LR
 8. Stop for human approval.
 9. If a later event invalidates the quote, replan.
 
-If `AI_API_KEY` is set, the model may choose inspection tools and write an explanation. Cost, date and feasibility numbers still come from the rule engine. If the key is blank, the labelled tool planner runs the same tools.
+## AI model
+
+If `AI_API_KEY` is set, `src/lib/model.ts` runs a tool-calling loop before the rules run:
+
+- Up to 6 rounds, 20 seconds per call and 45 seconds in total.
+- Four read-only tools: disruption, affected shipments, routes and documents. Document text is marked as untrusted.
+- The model returns a summary and an explanation for each shipment.
+
+The rule engine then does its own full pass and creates the drafts. An explanation is shown only if it names the same route as the rules and every number in it appears in a tool result. If the model fails or reaches a limit, the built-in planner finishes and the run is labelled `planner-fallback`. If the key is blank, the built-in planner runs alone.
 
 ## Data model
 
@@ -54,6 +62,8 @@ If `AI_API_KEY` is set, the model may choose inspection tools and write an expla
 - `recommendations`
 - `audit_events`
 - `usage_counters`
+- `session_usage`
+- `login_failures`
 
 ## Integrations
 
@@ -63,4 +73,8 @@ If `AI_API_KEY` is set, the model may choose inspection tools and write an expla
 
 ## Failure behaviour
 
-If the AI service is unavailable, the app says so and offers a labelled recorded run. It does not pretend a live model completed the task. A daily request cap limits model calls.
+If the AI model fails during a run, the built-in planner finishes and the app says so. **Simulate AI outage** shows a full stop with no recovery, followed by a labelled recorded run. A run that is interrupted, for example by a restart, is marked as failed after two minutes. Requests are limited to 200 a day and 30 per sandbox by default.
+
+## Paths
+
+`NEXT_PUBLIC_BASE_PATH` sets the sub-path at build time. Browser requests use `appUrl()` in `src/lib/paths.ts`. Next.js links and redirects add the path themselves.

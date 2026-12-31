@@ -87,7 +87,7 @@ export type AgentEvent = {
   sessionId: string;
   runId: string;
   step: number;
-  kind: "plan" | "tool" | "decision" | "approval" | "error" | "replan";
+  kind: "plan" | "model" | "tool" | "decision" | "approval" | "error" | "replan";
   title: string;
   detail: string;
   evidence: string;

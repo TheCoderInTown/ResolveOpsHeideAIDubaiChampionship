@@ -99,7 +99,7 @@ export function getDisruption(sessionId: string): Disruption | null {
 }
 
 export function listDrafts(sessionId: string): Draft[] {
-  const rows = getDb().prepare(`SELECT * FROM drafts WHERE session_id = ? ORDER BY subject`).all(sessionId) as Record<string, unknown>[];
+  const rows = getDb().prepare(`SELECT * FROM drafts WHERE session_id = ? ORDER BY audience, subject`).all(sessionId) as Record<string, unknown>[];
   return rows.map((row) => ({
     id: String(row.id),
     sessionId: String(row.session_id),
@@ -113,7 +113,7 @@ export function listDrafts(sessionId: string): Draft[] {
 
 export function listEvents(sessionId: string, runId?: string): AgentEvent[] {
   const latest = latestRun(sessionId);
-  const selectedRun = runId || (latest ? String(latest.id) : undefined);
+  const selectedRun = runId || latest?.id;
   const rows = (
     selectedRun
       ? getDb().prepare(`SELECT * FROM agent_events WHERE session_id = ? AND run_id = ? ORDER BY step`).all(sessionId, selectedRun)
@@ -132,17 +132,38 @@ export function listEvents(sessionId: string, runId?: string): AgentEvent[] {
 }
 
 export function listRecommendations(sessionId: string) {
-  return getDb().prepare(`SELECT * FROM recommendations WHERE session_id = ?`).all(sessionId) as Record<string, unknown>[];
+  const rows = getDb().prepare(`SELECT * FROM recommendations WHERE session_id = ?`).all(sessionId) as Record<string, unknown>[];
+  return rows.map((row) => ({
+    shipmentId: String(row.shipment_id),
+    routeId: String(row.route_id),
+    reason: String(row.reason),
+    explanation: row.explanation ? String(row.explanation) : null,
+  }));
 }
 
 export function listOutbox(sessionId: string) {
   return getDb().prepare(`SELECT * FROM outbox WHERE session_id = ?`).all(sessionId) as Record<string, unknown>[];
 }
 
+/** A run that has not finished after this long was interrupted, for example by a restart. */
+const STALE_RUN_MS = 2 * 60 * 1000;
+
 export function latestRun(sessionId: string) {
-  return getDb()
-    .prepare(`SELECT * FROM agent_runs WHERE session_id = ? ORDER BY started_at DESC LIMIT 1`)
+  const row = getDb()
+    .prepare(`SELECT * FROM agent_runs WHERE session_id = ? ORDER BY started_at DESC, rowid DESC LIMIT 1`)
     .get(sessionId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  const stale = row.status === "running" && Date.now() - Date.parse(String(row.started_at)) > STALE_RUN_MS;
+  return {
+    id: String(row.id),
+    status: (stale ? "failed" : String(row.status)) as "running" | "awaiting_approval" | "failed",
+    mode: String(row.mode),
+    summary: stale ? "The last run was interrupted. Run the agent again." : row.summary ? String(row.summary) : "",
+  };
+}
+
+export function isRunActive(sessionId: string) {
+  return latestRun(sessionId)?.status === "running";
 }
 
 export function getSession(sessionId: string) {
@@ -158,7 +179,7 @@ export function getSession(sessionId: string) {
 
 export function listAudit(sessionId: string) {
   const rows = getDb()
-    .prepare(`SELECT * FROM audit_events WHERE session_id = ? ORDER BY created_at DESC`)
+    .prepare(`SELECT * FROM audit_events WHERE session_id = ? ORDER BY created_at DESC, rowid DESC`)
     .all(sessionId) as Record<string, unknown>[];
   return rows.map((row) => ({
     id: String(row.id),

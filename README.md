@@ -6,24 +6,20 @@ When a shipping route is disrupted, the agent finds the affected shipments, comp
 
 This repository is the competition MVP for the Dubai Chamber Create AI Agents Championship. All shipment data in the demo is synthetic and labelled.
 
+![Dashboard with the disruption notice, port diagram and progress steps](docs/images/guide/dashboard.png)
+
+An AI model can investigate and explain. Fixed rules decide costs, days and routes, and a person approves every message.
+
 ## Source
 
 Clone from `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git`.
 
 ## Quick start
 
-1. Install Node.js 22 or later.
-2. Copy `.env.example` to `.env` and set local values.
-3. Run:
-
-```powershell
-npm install
-npm run setup
-npm run reset
-npm run dev
-```
-
-4. Open `http://localhost:3000`.
+1. Install Node.js 22.13 or later.
+2. Run `npm install`, then `npm run setup`.
+3. Open `.env` and set unique demo and judge passwords. Sign-in stays off until you do.
+4. Run `npm run dev` and open `http://localhost:3000`.
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md) for the full setup.
 
@@ -45,12 +41,12 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for the full setup.
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | Install and run |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Heidi's operating guide |
 | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Demo script |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting and rollback |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Redeploy, checks and rollback |
 | [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) | Submission readiness |
 | [docs/pdf/handbook.pdf](docs/pdf/handbook.pdf) | Illustrated handbook, 13 chapters |
 | [docs/pdf/quickstart.pdf](docs/pdf/quickstart.pdf) | Two-page quick guide |
-| [submission/pitch-deck.pptx](submission/pitch-deck.pptx) | Pitch deck, 14 slides with speaker notes. Replaces the earlier HTML and PDF drafts |
+| [submission/pitch-deck.pptx](submission/pitch-deck.pptx) | Pitch deck, 14 slides with speaker notes |
 
 ## Status
 
-The local application, automated tests, Heidi guides and submission drafts are in place. The source can be cloned from GitHub. Hosting is not live. Heidi still needs to approve spend, record the videos and submit. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for pull-and-deploy steps.
+Version 1.0.0. The app, tests, guides and pitch deck are complete. Still open: measuring the real AI model, HTTPS, the two videos, Heidi's review and the submission itself. See [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md).

@@ -1,5 +1,10 @@
-import { getDb } from "./db";
-import { id } from "./ids";
+import { getDb, transaction } from "./db";
+import { id, sessionId as newSessionId } from "./ids";
+
+const SANDBOX_TABLES = [
+  "recommendations", "agent_events", "agent_runs", "outbox", "drafts", "route_options",
+  "documents", "milestones", "shipments", "disruptions", "audit_events",
+];
 
 const SOURCE_MAERSK = "Maersk Middle East Operational Update 57";
 const SOURCE_DATE = "2026-12-23";
@@ -15,7 +20,7 @@ export function seedSession(sessionId: string) {
     disruptionId,
     sessionId,
     "East-coast congestion and paused Oman landbridge",
-    "Synthetic demo notice based on dated public carrier updates: Jebel Ali has almost no direct mainline calls, Khor Fakkan is congested, and some Sohar/Salalah landside bookings are paused. This is labelled simulated operating data for the championship demo.",
+    "Khor Fakkan is congested, landside bookings from Sohar and Salalah to the UAE are paused, and shipments through the Strait of Hormuz carry an extra fee of USD 1,000 per container. This simulated notice is based on a public carrier update.",
     JSON.stringify(["Khor Fakkan", "Fujairah", "Jebel Ali", "Sohar"]),
     SOURCE_MAERSK,
     SOURCE_DATE
@@ -235,9 +240,29 @@ export function seedSession(sessionId: string) {
   }
 }
 
+/** Removes everything in one sandbox. AI usage is kept, so a reset does not restore the AI allowance. */
+function clearSandbox(sessionId: string) {
+  for (const table of SANDBOX_TABLES) getDb().prepare(`DELETE FROM ${table} WHERE session_id = ?`).run(sessionId);
+}
+
+export function resetSession(sessionId: string) {
+  transaction(() => {
+    clearSandbox(sessionId);
+    seedSession(sessionId);
+  });
+}
+
+export function deleteSession(sessionId: string) {
+  transaction(() => {
+    clearSandbox(sessionId);
+    getDb().prepare(`DELETE FROM session_usage WHERE session_id = ?`).run(sessionId);
+    getDb().prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
+  });
+}
+
 export function createSession(role: "demo" | "judge", label: string) {
   const db = getDb();
-  const sessionId = id("ses");
+  const sessionId = newSessionId();
   db.prepare(`INSERT INTO sessions (id, role, label, created_at) VALUES (?, ?, ?, ?)`).run(
     sessionId,
     role,

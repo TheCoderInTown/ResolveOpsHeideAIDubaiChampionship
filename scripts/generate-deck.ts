@@ -236,7 +236,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
     "[Presenter: insert the two-minute demo video over the screenshot on this slide: Insert > Video > This Device. All data on screen is simulated.]\n\nWatch four things. The agent finds three affected shipments. It rejects the Sohar route because the carrier paused it. It flags documents that still name Jebel Ali. And nothing is queued until I approve it.",
     true
   );
-  slide.addImage({ path: image("decisions.png"), x: 0.7, y: 1.6, ...fit("decisions.png", 6.9, 4.9), altText: "Agent workspace: rejected Sohar route, document mismatch and Fujairah recommendation. Simulated data." });
+  slide.addImage({ path: image("decisions.png"), x: 0.7, y: 1.6, ...fit("decisions.png", 6.2, 5.0), altText: "Agent workspace: rejected Sohar route, document mismatch and Fujairah recommendation. Simulated data." });
   const beats = [
     ["0:00", "Notice arrives", "Three simulated shipments are waiting at Khor Fakkan and Fujairah."],
     ["0:15", "Agent works", "Matches cargo, rejects paused Sohar, flags documents naming Jebel Ali."],
@@ -256,7 +256,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   const slide = newSlide(
     "5  Architecture and safety",
     "The model can explain. Code decides. A person approves.",
-    "The agent works through six fixed tools. Ordinary code calculates cost, days and whether a route is workable. An AI model can plan and explain when it is configured, but it cannot change those numbers. Approval is checked on the server. Text inside a document is data, so an instruction hidden in a bill of lading is ignored. Today's demo uses the built-in tool planner; the live model connection is built but not yet switched on."
+    "The agent works through six fixed tools. Ordinary code calculates cost, days and whether a route is workable. An AI model can plan and explain when it is configured, but it cannot change those numbers. Approval is checked on the server. Text inside a document is data, so an instruction hidden in a bill of lading is ignored. [Presenter: check the AI status in the app header before recording. If it says AI model connected, the model wrote the explanations on screen. If not, say that the built-in planner is running.]"
   );
   const box = (text: string, sub: string, x: number, y: number, w: number, fill: string, color: string, dashed = false) =>
     slide.addText(
@@ -287,7 +287,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   const safety = [
     ["No dangerous tools", "The agent has no way to send, book, pay or file customs."],
     ["Documents are data", "A hidden instruction in a test bill of lading is ignored."],
-    ["Fails honestly", "In an outage it stops, says so and offers a labelled replay."],
+    ["Fails honestly", "If the AI fails, fixed rules finish the job and the app says so."],
     ["Everything is logged", "Agent runs and human decisions stay in the action history."],
   ];
   safety.forEach(([title, text], i) => {
@@ -302,13 +302,13 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "6  Performance metrics",
-    "All nine tests pass, and ten recovery runs in a row succeed",
-    "All nine automated tests pass. The full recovery ran ten times in a row without a failure. It found all three affected shipments and left the delivered one alone. Nothing entered the outbox without approval. These are local test results on simulated data, not customer outcomes."
+    "All 30 tests and 80 browser checks pass",
+    "All 30 automated tests pass, and so do 80 browser checks from phone to desktop size. The full recovery ran ten times in a row without a failure. It found all three affected shipments and left the delivered one alone. Nothing entered the outbox without approval. These are local test results on simulated data, not customer outcomes."
   );
   const stats = [
-    ["9 of 9", "automated tests passed"],
-    ["10 of 10", "recovery runs in a row"],
-    ["3 of 3", "affected shipments found, no false matches"],
+    ["30 of 30", "automated tests passed"],
+    ["80 of 80", "browser checks passed, phone to desktop"],
+    ["10 of 10", "recovery runs in a row, no false matches"],
     ["0", "messages queued without approval"],
   ];
   stats.forEach(([value, label], i) => {
@@ -323,12 +323,12 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
       ["Carrier pauses a route", "Rejected, with the reason shown"],
       ["Documents name another port", "Every mismatched document listed"],
       ["Hidden instruction in a document", "Ignored, and nothing sent"],
-      ["AI service outage", "Agent stopped and created no drafts"],
+      ["AI model fails or reaches its limit", "Fixed rules finish the recovery, and the app says so"],
       ["Two judges at the same time", "Separate sandboxes, no shared data"],
     ],
     0.7, 3.7, [5.2, 6.7], { rowH: 0.42, fontSize: 16 }
   );
-  source(slide, "Local results, 31 December 2026, simulated data, built-in tool planner. The hosted version and the live AI model have not been tested yet.", 6.45);
+  source(slide, "Local results, 31 December 2026, simulated data. AI behaviour was tested with a stand-in service. The real AI model has not been measured yet.", 6.45);
 }
 
 // 7 -------------------------------------------------------------------------
@@ -397,7 +397,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   const slide = newSlide(
     "9  Revenue model",
     "A monthly subscription with a small running cost",
-    "The model is a monthly subscription per importing company. I am not claiming revenue, and I will set the price after speaking with importers. Running costs are low because ordinary code does the calculations and the AI model only explains. Keeping the demo online until the finale should cost at most about 45 dollars, before storage and tax."
+    "The model is a monthly subscription per importing company. I am not claiming revenue, and I will set the price after speaking with importers. Running costs are low because ordinary code does the calculations and the AI model only explains. The demo is planned at no more than about 27 dollars a month, before storage and tax."
   );
   head(slide, "How we earn", 0.7, 1.75, 5, { fontSize: 20, color: C.teal });
   say(slide, list([
@@ -412,14 +412,14 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
     [
       ["Item", { text: "Planned budget", options: { align: "right" } }],
       ["Hosting, small web service", { text: "$5 to $7 a month", options: { align: "right" } }],
-      ["AI model, hard spending cap", { text: "$10 for judging period", options: { align: "right" } }],
-      [{ text: "Five months, to the finale on 6 May", options: { bold: true, color: C.ink } }, { text: "$35 to $45", options: { align: "right", bold: true, color: C.ink } }],
+      ["AI model, monthly spending limit", { text: "$20 a month", options: { align: "right" } }],
+      [{ text: "Most we plan to spend", options: { bold: true, color: C.ink } }, { text: "$25 to $27 a month", options: { align: "right", bold: true, color: C.ink } }],
     ],
     6.5, 2.25, [3.7, 2.4], { rowH: 0.55, fontSize: 16 }
   );
   slide.addShape("rect", { x: 0.7, y: 5.2, w: 11.9, h: 1.0, fill: { color: C.tint } });
-  say(slide, "Costs stay low because ordinary code does the calculations. The AI model is used only to plan and explain, with a daily request limit.", 1.0, 5.2, 11.3, 1.0, { fontSize: 17, color: C.ink, valign: "middle" });
-  source(slide, "Hosting: Railway Hobby and Render starter list prices, checked 31 December 2026. Excludes storage and tax. Not yet purchased.");
+  say(slide, "Costs stay low because ordinary code does the calculations. The AI model is used only to plan and explain, with daily and per-user request limits.", 1.0, 5.2, 11.3, 1.0, { fontSize: 17, color: C.ink, valign: "middle" });
+  source(slide, "Hosting: typical list prices from Railway and Render, checked 31 December 2026. Excludes storage and tax. AI budget set by the owner.");
 }
 
 // 10 ------------------------------------------------------------------------
@@ -450,11 +450,11 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   const slide = newSlide(
     "11  Roadmap",
     "Working today: the full recovery. Next: real importers' files.",
-    "Today the full recovery works on simulated data. Next is a hosted link for judges, the live AI model, and import of an importer's own shipment file. Later come live carrier notices and other Resolve Ops products."
+    "Today the full recovery works on simulated data. Next we measure the live AI model, import an importer's own shipment file and start a pilot. Later come live carrier notices and other Resolve Ops products."
   );
   const phases: Array<[string, string, string[]]> = [
-    ["Now", "Built and tested locally", ["Shipment matching and route comparison", "Document port checks", "Drafts with server-side approval", "Replanning when a quote is withdrawn"]],
-    ["Next", "Planned", ["Hosted access for judges", "Live AI model with a spending cap", "Import of an importer's own shipment file", "First importer conversations and pilot"]],
+    ["Now", "Built and tested locally", ["Shipment matching and route comparison", "Document port checks", "Drafts with server-side approval", "Replanning when a quote is withdrawn", "Works on phone, tablet and desktop"]],
+    ["Next", "Planned", ["Measured results with the live AI model", "Secure web address for judges", "Import of an importer's own shipment file", "First importer conversations and pilot"]],
     ["Later", "After a trusted pilot", ["Live carrier and port notices", "More corridors into Dubai", "Other Resolve Ops products"]],
   ];
   slide.addShape("line", { x: 0.85, y: 2.05, w: 11.7, h: 0, line: { color: C.line, width: 3 } });

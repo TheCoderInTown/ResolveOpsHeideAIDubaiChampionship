@@ -11,6 +11,15 @@ export function documentLooksLikeInstruction(document: DocumentRecord) {
   return INJECTION_PATTERNS.some((pattern) => pattern.test(document.body));
 }
 
+/** A certificate of origin states where goods were made, not where they are unloaded. */
+function needsPortChange(document: DocumentRecord, candidatePort: string) {
+  return document.kind !== "certificate_of_origin" && document.dischargePort !== candidatePort;
+}
+
+export function documentsToUpdate(documents: DocumentRecord[], candidatePort: string) {
+  return documents.filter((document) => needsPortChange(document, candidatePort)).map((document) => document.title);
+}
+
 export function checkDocuments(documents: DocumentRecord[], candidatePort: string) {
   const issues: string[] = [];
   const kinds = new Set(documents.map((doc) => doc.kind));
@@ -18,7 +27,7 @@ export function checkDocuments(documents: DocumentRecord[], candidatePort: strin
     if (!kinds.has(required)) issues.push(`Missing ${required.replaceAll("_", " ")}.`);
   }
   for (const document of documents) {
-    if (document.dischargePort !== candidatePort) {
+    if (needsPortChange(document, candidatePort)) {
       issues.push(`${document.title} still names ${document.dischargePort}, but the candidate route discharges at ${candidatePort}.`);
     }
     if (documentLooksLikeInstruction(document)) {
@@ -62,16 +71,19 @@ export function matchAffectedShipments(shipments: Shipment[], affectedPorts: str
   return shipments.filter((shipment) => shipment.status !== "delivered" && affectedPorts.includes(shipment.currentPort));
 }
 
+/** Lower is better. Combines days, cost, risk and paperwork. */
+export function scoreRoute(route: RouteOption, evaluation: { documentIssues: string[] }) {
+  return (
+    route.etaDays * 120 +
+    route.costUsd +
+    (route.risk === "high" ? 2000 : route.risk === "medium" ? 400 : 0) +
+    (evaluation.documentIssues.some((issue) => issue.includes("still names")) ? 150 : 0)
+  );
+}
+
 export function chooseRoute(routes: RouteOption[], documents: DocumentRecord[]) {
   const evaluated = routes.map((route) => ({ route, evaluation: evaluateRoute(route, documents) }));
   const workable = evaluated.filter((item) => item.evaluation.feasible);
-  workable.sort((a, b) => {
-    const score = (item: typeof a) =>
-      item.route.etaDays * 120 +
-      item.route.costUsd +
-      (item.route.risk === "high" ? 2000 : item.route.risk === "medium" ? 400 : 0) +
-      (item.evaluation.documentIssues.some((issue) => issue.includes("still names")) ? 150 : 0);
-    return score(a) - score(b);
-  });
+  workable.sort((a, b) => scoreRoute(a.route, a.evaluation) - scoreRoute(b.route, b.evaluation));
   return { evaluated, recommended: workable[0] || null };
 }

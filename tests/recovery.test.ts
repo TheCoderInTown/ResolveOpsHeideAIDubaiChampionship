@@ -14,8 +14,8 @@ import { login } from "../src/lib/auth.ts";
 const dbFile = path.join(os.tmpdir(), `resolve-ops-test-${Date.now()}.db`);
 process.env.DATABASE_PATH = dbFile;
 process.env.DEMO_USER = "heidi";
-process.env.DEMO_PASSWORD = "resolve-demo";
-process.env.JUDGE_PASSWORD = "judge-demo";
+process.env.DEMO_PASSWORD = "unit-demo-pass";
+process.env.JUDGE_PASSWORD = "unit-judge-pass";
 
 test.after(() => {
   resetDbFile();
@@ -73,8 +73,8 @@ test("AI outage fails closed", async () => {
 
 test("two judge sessions do not share state", async () => {
   resetDbFile();
-  const a = login("judge-a", "judge-demo");
-  const b = login("judge-b", "judge-demo");
+  const a = login("judge-a", "unit-judge-pass");
+  const b = login("judge-b", "unit-judge-pass");
   assert.ok(a && b && a !== b);
   await runRecoveryAgent(a!);
   assert.ok(listDrafts(a!).length > 0);

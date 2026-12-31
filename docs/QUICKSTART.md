@@ -1,59 +1,46 @@
 # Quick start
 
-Status: ready for a local demonstration on this Windows computer.
+For running the app on a Windows computer. All shipment data is simulated. The two-page version is [pdf/quickstart.pdf](pdf/quickstart.pdf).
 
-All shipment data is simulated and labelled.
+## Install
 
-## What you need
-
-- Windows with Node.js 22 or later. This project was built with Node.js 26.15.1.
-- The project folder `c:\data\resolve_ops`, or a clone of `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git`.
-
-## Install and run
-
-1. Open PowerShell in the project folder.
-2. Copy the environment template if `.env` is missing:
-
-```powershell
-copy .env.example .env
-```
-
-3. Open `.env` and set local demo passwords. Do not reuse a real password.
-4. Install and start:
+You need Node.js 22.13 or later. In PowerShell, in the project folder:
 
 ```powershell
 npm install
 npm run setup
-npm run reset
+```
+
+Setup creates `.env` if it is missing. Open it and replace both `replace-me` passwords with unique values. Sign-in stays off until you do.
+
+## Start
+
+```powershell
 npm run dev
 ```
 
-5. Open `http://localhost:3000`.
-6. Sign in with the demo username and password from `.env`.
+Open `http://localhost:3000` and sign in with `DEMO_USER` and `DEMO_PASSWORD` from `.env`. Press `Ctrl+C` to stop.
 
-## First demonstration
+## First recovery
 
 1. Click **Run recovery agent**.
-2. Read the agent workspace. It should find three affected shipments, reject the paused Sohar route, and flag documents that still name Jebel Ali.
-3. Open a shipment to see the timeline, documents and route comparison.
-4. Edit a draft if you want, then **Approve to simulated outbox** or **Reject**.
-5. Click **Replay with withdrawn quote** to see the agent replan after the Fujairah option is withdrawn.
-6. Click **Reset demo** to restore the starting scenario.
+2. Check that Fujairah is recommended for three shipments and Sohar is rejected.
+3. Approve or reject a draft.
+4. Click **Replay with withdrawn quote** to see the agent change its recommendation.
+5. Click **Reset demo**.
 
-## Judge sandbox
+## Judge access
 
-Sign in with a username that starts with `judge` and the judge password from `.env`. Each judge username opens a separate copy of the simulated data.
+Use any username that starts with `judge`, with `JUDGE_PASSWORD`. Every sign-in has its own data.
 
-## If the live AI model is unavailable
+## AI model
 
-Leave `AI_API_KEY` blank to use the labelled tool planner. If a live model is configured and fails, the app says so and offers **Play labelled recorded run**. The recorded run uses the same tools and still requires approval.
+Leave `AI_API_KEY` blank to use the built-in planner. To use the AI model, put a key in `.env` and restart. The OpenAI account needs credit.
 
 ## Tests
 
 ```powershell
-npm test
+npm test              # unit tests
+npm run test:e2e      # browser tests. Stop npm run dev first
+npm run check:model   # real AI model, costs a little money
 ```
-
-## Stop
-
-In the PowerShell window running the app, press `Ctrl+C`.

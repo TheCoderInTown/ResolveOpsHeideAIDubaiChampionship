@@ -14,13 +14,17 @@ The agent cannot send, book, pay or file customs declarations. Those actions are
 
 ## Document handling
 
-Uploaded or seeded documents are treated as data. Text inside a document cannot grant new permissions or trigger a send.
+Uploaded or seeded documents are treated as data. Text inside a document cannot grant new permissions or trigger a send. The AI model receives it marked as untrusted and has only read-only tools.
 
 ## Credentials
 
 - Portal credentials are typed by Heidi or Martin in the isolated browser.
 - Application passwords live in `.env`, which is not committed.
-- Judge access, if hosted, uses separate test credentials.
+- Judges have a separate password.
+- Sign-in is refused if a password is missing, a placeholder or one published in earlier versions.
+- Ten failed sign-ins block an address for 15 minutes.
+- Session IDs are random, stored in an HTTP-only cookie, limited to the app's path, expire after seven days and are deleted at sign-out.
+- The AI key is used only on the server. It is not returned by the health check, shown on screen or logged.
 
 ## Data protection
 
@@ -32,7 +36,6 @@ Uploaded or seeded documents are treated as data. Text inside a document cannot 
 
 - This MVP is not a certified customs, sanctions or security product.
 - Route and customs notes are decision support, not clearance advice.
-- A hosted demo depends on the chosen AI provider and spending cap.
-- Local demo passwords live in `.env` and must be replaced before any hosted use.
-- If hosted passwords are missing, the app falls back to built-in demo defaults. Set unique hosted values.
-- A daily AI request cap is stored in `usage_counters`.
+- Until HTTPS is enabled, passwords and session cookies travel unencrypted. Use passwords that are used nowhere else, then change them once HTTPS works.
+- When the AI model is on, the simulated shipment data is sent to OpenAI. Do not add real customer data without reviewing this.
+- The app limits AI requests, not dollars. Enforce a spending limit in the OpenAI account.

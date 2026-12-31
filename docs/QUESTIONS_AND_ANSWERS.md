@@ -54,9 +54,9 @@ This file keeps a traceable history. Earlier decisions are not deleted. Official
 
 - Asked by: AI
 - Question: Which hosting and AI option may be purchased?
-- Answer: pending
-- Status: unanswered
-- Note: Prices are listed in docs/DEPLOYMENT.md. Nothing has been bought.
+- Answer: Martin hosts the app on an existing server, deployed by Hermes, and supplied an OpenAI key with a $20 monthly limit.
+- Status: answered
+- Note: On 31 December 2026 the OpenAI account had no credit, and the limit was not being enforced.
 
 ## Official application questions
 
@@ -72,7 +72,7 @@ These are recorded only after they are read in the portal. Do not invent form fi
 
 - Awards Platform field labels
 - Heidi's shareable account of the delay
-- Hosting provider, AI provider and spending cap
+- OpenAI credit and enforcement of the monthly limit
 - Whether Martin is a registered team member
 - Importer feedback
 - Pitch recording date

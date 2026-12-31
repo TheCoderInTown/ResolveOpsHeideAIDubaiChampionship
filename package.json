@@ -1,6 +1,6 @@
 {
   "name": "resolve-ops",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -13,10 +13,13 @@
     "demo:repeat": "tsx scripts/repeat-demo.ts",
     "screenshots": "tsx scripts/capture-screenshots.ts",
     "guides": "tsx scripts/generate-guides.ts",
-    "deck": "tsx scripts/generate-deck.ts"
+    "deck": "tsx scripts/generate-deck.ts",
+    "test:e2e": "tsx scripts/e2e.ts",
+    "check:model": "tsx scripts/live-model-check.ts"
   },
   "dependencies": {
-    "next": "15.5.9",
+    "@fontsource-variable/source-sans-3": "^6.0.2",
+    "next": "15.5.31",
     "pdfkit": "^0.21.0",
     "react": "19.1.0",
     "react-dom": "19.1.0"
@@ -29,12 +32,16 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.9",
+    "eslint-config-next": "15.5.31",
     "jszip": "^3.10.2",
     "pptxgenjs": "^4.0.1",
     "puppeteer-core": "^26.3.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.18",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "^8.5.23",
+    "sharp": "^0.35.5"
   }
 }

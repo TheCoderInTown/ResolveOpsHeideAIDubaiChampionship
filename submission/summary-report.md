@@ -3,7 +3,7 @@
 Product: Resolve Ops Logistics
 Category: Best Business AI Agent
 Date: 31 December 2026
-Status: local prototype ready; hosted judge access waiting for price approval
+Status: version 1.0.0 complete; redeploy, real AI check and videos still open
 
 ## What was built
 
@@ -25,6 +25,7 @@ A working import-recovery agent for Dubai importers. When a labelled disruption 
 
 ## Remaining submission work
 
-- Approve hosting and AI spend, then publish a judge link
+- Redeploy version 1.0.0 and enable HTTPS
+- Add OpenAI credit and measure the real AI model
 - Heidi records the two-minute demo and six-minute pitch
 - Heidi reviews and submits on the Awards Platform

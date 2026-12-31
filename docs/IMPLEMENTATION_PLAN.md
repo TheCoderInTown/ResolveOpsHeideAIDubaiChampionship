@@ -23,10 +23,11 @@ Last updated: 31 December 2026
 | T4 | Synthetic data, tools, agent and approval gate | done |
 | T5 | Dashboard and recovery interface | done |
 | T6 | Automated tests | done |
-| T7 | Hosting and AI price approval, then deploy | GitHub clone ready; hosting still waiting for approval |
+| T7 | Hosting and AI price approval, then deploy | hosted by Hermes; redeploy of v1.0.0 pending |
 | T8 | Deck, scripts and submission documents | done |
 | T9 | Heidi handbook and quick-start PDFs | done |
-| T10 | Clean verification and submission candidate tag | in progress |
+| T10 | Verification and release tag v1.0.0 | done |
+| T11 | Real AI model check | waiting for OpenAI credit |
 
 ## Milestones
 

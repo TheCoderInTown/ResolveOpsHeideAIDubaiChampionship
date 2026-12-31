@@ -57,3 +57,20 @@
 - Decision: keep the repository local until Martin approved a remote. On 31 December 2026 Martin approved publishing to `https://github.com/TheCoderInTown/ResolveOpsHeideAIDubaiChampionship.git` so a deploy agent can clone it.
 - Approval: Martin, 31 December 2026
 - Status: active. Hosting and spend still need separate approval.
+
+## D-008 — AI model and its limits
+
+- Date: 2026-12-31
+- Decision: use `gpt-6-luna` to investigate and explain. Fixed rules decide the route, and a person approves every message.
+- Alternatives: `gpt-5.4-nano`, which OpenAI shuts down on 1 April 2027, or no AI model.
+- Rationale: judges expect a real AI agent, but costs, days and feasibility must be repeatable.
+- Approval: Martin, 31 December 2026
+- Status: active. Results with the real model are not measured yet.
+
+## D-009 — Interface
+
+- Date: 2026-12-31
+- Decision: a light, responsive interface that matches the pitch deck.
+- Alternatives: a dark interface, or both.
+- Approval: Martin, 31 December 2026
+- Status: active

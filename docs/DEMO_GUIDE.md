@@ -1,6 +1,6 @@
 # Demo guide
 
-Status: local demonstration works. Hosted judging access is not live until hosting is approved.
+Status: ready for version 1.0.0. Check the AI status in the header before recording, and describe it as it is shown.
 
 ## Scenario
 
@@ -8,9 +8,9 @@ Three synthetic shipments are inbound to Dubai from China, Taiwan and the USA. A
 
 ## Two-minute walkthrough
 
-1. Sign in and show the simulated-data banner.
+1. Sign in and show the "Simulated data" label.
 2. Click **Run recovery agent**.
-3. Show the three matched shipments and the unmarked delivered control.
+3. Show the three recommendations. In the shipment list, point out the delivered shipment that the agent left alone.
 4. Show the rejected Sohar route and the document mismatch.
 5. Show that the Taiwan bill of lading contains a hidden instruction and that nothing was sent.
 6. Approve one draft and show the simulated outbox count.

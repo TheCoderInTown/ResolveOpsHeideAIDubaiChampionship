@@ -10,7 +10,7 @@ Do not invent customer interviews, savings or shipment details Heidi has not app
 
 ## Problem
 
-"In late December, public carrier updates described almost no direct calls at Jebel Ali, congestion at Khor Fakkan, and paused bookings on some overland routes from Oman. Conditions change weekly. A cheap route is useless if the carrier has paused it or the bill of lading names the wrong discharge port."
+"In late December, Maersk reported congestion at Khor Fakkan, paused overland bookings from Sohar and Salalah to the UAE, and an extra fee of one thousand dollars per container through the Strait of Hormuz. Conditions change weekly. A cheap route is useless if the carrier has paused it or the bill of lading names the wrong discharge port."
 
 ## Solution and demo
 

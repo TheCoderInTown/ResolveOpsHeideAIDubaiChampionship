@@ -6,7 +6,7 @@ The browser talks to server routes. Those routes call the recovery agent. The ag
 
 The rule engine decides feasibility. A paused route is rejected. A missing required document is rejected. A discharge-port mismatch is flagged. Costs and days come from stored route records with a source and date.
 
-If an AI key is configured, the model may inspect data and explain the result. It cannot invent the numbers used for the recommendation. If the model is unavailable, the app fails closed and offers a labelled recorded run.
+If an AI key is configured, the model investigates with four read-only tools and explains the result. It cannot change the route, costs or days. Text that names another route or quotes an unknown number is not shown. If the model fails, the built-in planner finishes the recovery and the app says so.
 
 Approval is checked on the server. The simulated outbox stays empty until a signed-in user approves a draft.
 
