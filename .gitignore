@@ -1,0 +1,44 @@
+# Dependencies and build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+
+# Local data
+data/*.db
+data/*.db-*
+data/uploads/
+data/runtime/
+
+# Isolated browser profile (must stay outside the repo)
+browser-profile/
+chrome-profile/
+.isolated-browser/
+
+# Logs and OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Generated local artifacts that may contain session data
+playwright-report/
+test-results/
+.cache/
