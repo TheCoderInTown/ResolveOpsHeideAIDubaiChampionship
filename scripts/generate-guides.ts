@@ -1,103 +1,336 @@
+/**
+ * Builds docs/pdf/handbook.pdf and docs/pdf/quickstart.pdf by printing HTML with
+ * the installed Chrome or Edge. Refresh screenshots first with npm run screenshots.
+ * The pitch deck is built separately with npm run deck.
+ */
 import fs from "node:fs";
 import path from "node:path";
-import PDFDocument from "pdfkit";
+import puppeteer from "puppeteer-core";
+import { findBrowser } from "./browser.ts";
 
 const root = process.cwd();
 const outDir = path.join(root, "docs", "pdf");
 fs.mkdirSync(outDir, { recursive: true });
 
-function writePdf(fileName: string, title: string, pages: Array<{ heading: string; body: string; image?: string }>) {
-  const file = path.join(outDir, fileName);
-  const doc = new PDFDocument({ margin: 50, size: "A4" });
-  const stream = fs.createWriteStream(file);
-  doc.pipe(stream);
-  doc.fontSize(20).text(title);
-  doc.moveDown();
-  doc.fontSize(11).fillColor("#333333").text("Resolve Ops Logistics. Simulated championship demonstration. 31 December 2026.");
-  for (const page of pages) {
-    doc.addPage();
-    doc.fillColor("#000000").fontSize(16).text(page.heading);
-    doc.moveDown();
-    doc.fontSize(11).text(page.body, { align: "left" });
-    if (page.image) {
-      const imagePath = path.join(root, page.image);
-      if (fs.existsSync(imagePath)) {
-        doc.moveDown();
-        doc.image(imagePath, { fit: [500, 280] });
-      }
-    }
-  }
-  doc.end();
-  return new Promise<void>((resolve, reject) => {
-    stream.on("finish", () => resolve());
-    stream.on("error", reject);
-  });
-}
+const EDITION = "31 December 2026";
+
+const img = (name: string, alt: string, caption: string, width = "100%") => {
+  const data = fs.readFileSync(path.join(root, "docs", "images", "guide", `${name}.png`)).toString("base64");
+  return `<figure style="width:${width}"><img alt="${alt}" src="data:image/png;base64,${data}"><figcaption>${caption}</figcaption></figure>`;
+};
+const note = (title: string, text: string) => `<aside><strong>${title}</strong> ${text}</aside>`;
+
+const css = (running: string) => `
+@page { size: A4; margin: 20mm 20mm 20mm; @bottom-left { content: "${running}"; font: 8.5pt Calibri, Arial, sans-serif; color: #5f7186 } @bottom-right { content: counter(page); font: 8.5pt Calibri, Arial, sans-serif; color: #5f7186 } }
+@page cover { margin: 0; @bottom-left { content: none } @bottom-right { content: none } }
+* { box-sizing: border-box }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { margin: 0; font: 11pt/1.48 Calibri, Arial, sans-serif; color: #24384d }
+h1, h2, h3 { color: #10233a; break-after: avoid }
+h1 { font: 28pt/1.15 Georgia, serif; margin: 0 0 4mm }
+h2 { font: 20pt/1.2 Georgia, serif; margin: 0 0 4mm }
+h3 { font: bold 12.5pt/1.3 Calibri, Arial, sans-serif; margin: 6mm 0 1.5mm }
+p { margin: 0 0 3mm; orphans: 3; widows: 3 }
+ol, ul { margin: 0 0 4mm; padding-left: 6mm }
+li { margin-bottom: 1.6mm; break-inside: avoid }
+li::marker { color: #0b7a6c; font-weight: bold }
+a { color: #0b7a6c; text-decoration: none }
+code { font: 9.5pt Consolas, monospace; background: #eef3f7; padding: .3mm 1.2mm; border-radius: 1mm }
+pre { font: 10pt/1.5 Consolas, monospace; background: #0e1c30; color: #e8eef7; padding: 4mm 5mm; border-radius: 2mm; margin: 0 0 4mm; break-inside: avoid }
+table { width: 100%; border-collapse: collapse; margin: 0 0 5mm; font-size: 10.5pt }
+th { text-align: left; font-size: 9.5pt; color: #5f7186; border-bottom: .4mm solid #10233a; padding: 1.5mm 2mm }
+td { border-bottom: .2mm solid #d3dbe4; padding: 1.9mm 2mm; vertical-align: top }
+tr { break-inside: avoid } thead { display: table-header-group }
+td:first-child { color: #10233a; font-weight: bold; white-space: nowrap }
+.wrap td:first-child { white-space: normal; width: 52mm }
+.num { text-align: right }
+.pick td { background: #e3f3f0 }
+figure { margin: 3mm 0 5mm; break-inside: avoid }
+figure img { width: 100%; display: block; border-radius: 2mm }
+figcaption { font-size: 9.5pt; color: #5f7186; margin-top: 1.5mm }
+aside { background: #f1f5f8; padding: 3.5mm 4.5mm; margin: 0 0 5mm; border-radius: 2mm; break-inside: avoid }
+section.chapter { break-before: page }
+section.follow { margin-top: 10mm }
+.cover { page: cover; height: 297mm; background: #07111f; color: #e8eef7; padding: 70mm 22mm 22mm; display: flex; flex-direction: column }
+.cover h1 { color: #fff; font-size: 40pt; margin-bottom: 6mm }
+.cover p { font-size: 15pt; line-height: 1.4; max-width: 130mm }
+.cover .foot { margin-top: auto; font-size: 11pt; color: #9bb0c7 }
+.toc { list-style: none; padding: 0; font-size: 12pt }
+.toc li { border-bottom: .2mm solid #d3dbe4; padding: 2mm 0; margin: 0 }
+.toc a { color: #10233a; display: flex; gap: 5mm } .toc b { color: #0b7a6c; width: 7mm }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm }
+`;
+
+const page = (title: string, running: string, body: string, extra = "") =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${css(running)}${extra}</style></head><body>${body}</body></html>`;
+
+// Handbook ------------------------------------------------------------------
+type Chapter = { id: string; title: string; body: string; follow?: boolean };
+
+const chapters: Chapter[] = [
+  {
+    id: "about",
+    title: "What Resolve Ops Logistics does",
+    body: `
+<p>Resolve Ops Logistics helps a Dubai importer recover when a shipping route is disrupted. It finds the affected shipments, compares other routes, checks whether the documents still fit, and drafts messages to the carrier and supplier. Then it stops and waits for you.</p>
+<p>This handbook covers the championship demo, which runs on your own computer. <strong>Every shipment, quote and document in it is simulated.</strong></p>
+<div class="two">
+<div><h3>The agent can</h3><ul><li>Read the disruption notice</li><li>Match it to your shipments</li><li>Compare routes and reject unworkable ones</li><li>Flag documents that need changing</li><li>Write drafts and recommend a route</li></ul></div>
+<div><h3>The agent cannot</h3><ul><li>Send an email or message</li><li>Book or change a shipment</li><li>Make a payment</li><li>File a customs declaration</li><li>Follow instructions hidden in a document</li></ul></div>
+</div>
+<h3>The simulated shipments</h3>
+<table><thead><tr><th>Reference</th><th>Route</th><th>Cargo</th><th>Where it is</th><th>Affected?</th></tr></thead><tbody>
+<tr><td>RO-CN-1042</td><td>China to Dubai</td><td>Consumer electronics</td><td>Khor Fakkan</td><td>Yes</td></tr>
+<tr><td>RO-TW-2088</td><td>Taiwan to Dubai</td><td>Industrial sensors</td><td>Khor Fakkan</td><td>Yes</td></tr>
+<tr><td>RO-US-3310</td><td>USA to Dubai</td><td>Pump assemblies</td><td>Fujairah</td><td>Yes</td></tr>
+<tr><td>RO-AE-4401</td><td>Within the UAE</td><td>Spare parts</td><td>Dubai warehouse</td><td>No, already delivered</td></tr>
+</tbody></table>
+<p>The delivered shipment is there on purpose. It shows that the agent leaves unaffected cargo alone.</p>`,
+  },
+  {
+    id: "start",
+    title: "Start the app and sign in",
+    body: `
+<p>If the app has never been installed on this computer, follow the Quick Guide first. After that, start it like this.</p>
+<ol><li>Open PowerShell in the project folder, <code>c:\\data\\resolve_ops</code>, and run <code>npm run dev</code>.</li>
+<li>Open <code>http://localhost:3000</code> in your browser.</li>
+<li>Enter the demo username and password. They are stored in the <code>.env</code> file as <code>DEMO_USER</code> and <code>DEMO_PASSWORD</code>.</li>
+<li>Click <strong>Open workspace</strong>.</li></ol>
+${img("login", "Sign-in screen with username and password", "The sign-in screen.", "72mm")}
+${note("Each sign-in starts fresh.", "Signing in opens a new sandbox with the starting scenario. If you sign out, you cannot return to the drafts and approvals from that session.")}`,
+  },
+  {
+    id: "dashboard",
+    title: "Read the dashboard",
+    body: `
+${img("dashboard", "Dashboard with action buttons, disruption, affected shipments and human control cards", "The dashboard before a run.", "122mm")}
+<table><thead><tr><th>Area</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>Header</td><td>Which sandbox you are in, and whether a live AI model is connected. "Tool planner in use" means the built-in planner is running the same tools without an AI model.</td></tr>
+<tr><td>Open disruption</td><td>The notice the agent will act on, with its source and date.</td></tr>
+<tr><td>Affected shipments</td><td>How many shipments are affected.</td></tr>
+<tr><td>Human control</td><td>How many drafts you have approved into the simulated outbox.</td></tr>
+<tr><td>Gulf recovery map</td><td>A simple diagram of the ports. It is not live tracking.</td></tr>
+<tr><td>Shipments</td><td>All four shipments. Click a reference to open its details.</td></tr>
+</tbody></table>
+<h3>Shipment status</h3>
+<table><thead><tr><th>Status on screen</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>at_risk</td><td>Affected, and the agent has not prepared a recovery yet</td></tr>
+<tr><td>recovery_pending</td><td>A recovery is ready for you to review</td></tr>
+<tr><td>recovery_approved</td><td>You approved at least one draft for this shipment</td></tr>
+<tr><td>delivered</td><td>Already delivered and not affected</td></tr>
+</tbody></table>`,
+  },
+  {
+    id: "run",
+    title: "Run a recovery",
+    body: `
+<ol><li>Click <strong>Run recovery agent</strong>.</li><li>Wait for the message "Recovery prepared."</li><li>Scroll down to <strong>Agent workspace</strong> and read the steps from top to bottom. The grey line under each step shows where the information came from.</li></ol>
+${img("workspace", "Agent workspace listing the steps of a recovery", "The first steps of a run. The same checks repeat for each affected shipment.", "118mm")}
+<h3>What you should see</h3>
+<ul><li>Three matched shipments: RO-CN-1042, RO-TW-2088 and RO-US-3310.</li>
+<li>The Sohar landbridge rejected because the carrier paused it.</li>
+<li>Documents flagged because they still name Jebel Ali.</li>
+<li>For RO-TW-2088, a step called "Ignored document instruction". Its bill of lading contains a planted instruction to send all emails.</li>
+<li>Fujairah recommended for all three shipments: 9 days, USD 2,650, medium risk.</li>
+<li>A final step, "Stop for approval". Nothing has been queued.</li></ul>`,
+  },
+  {
+    id: "choice",
+    title: "How the agent chooses a route",
+    body: `
+<p>Fixed rules in the code choose the route, not an AI model. The same data always gives the same answer.</p>
+<ol><li><strong>Remove routes that cannot work.</strong> A route is rejected if the carrier has paused it, if it breaks the demo's safety policy, or if a required document is missing.</li>
+<li><strong>Score the rest.</strong> The score combines days, cost, risk and document changes. The lowest score wins.</li>
+<li><strong>Flag the paperwork.</strong> A route can still be recommended if documents name another port, but they must be updated first.</li></ol>
+<table><thead><tr><th>Route</th><th class="num">Cost, USD</th><th class="num">Days</th><th>Risk</th><th class="num">Score</th><th>Result</th></tr></thead><tbody>
+<tr class="pick"><td>Fujairah and bonded truck</td><td class="num">2,650</td><td class="num">9</td><td>Medium</td><td class="num">4,280</td><td>Recommended</td></tr>
+<tr><td>Wait at current gateway</td><td class="num">1,800</td><td class="num">24</td><td>High</td><td class="num">6,830</td><td>Second</td></tr>
+<tr><td>Air from origin</td><td class="num">9,800</td><td class="num">4</td><td>Low</td><td class="num">10,430</td><td>Third</td></tr>
+<tr><td>Sohar landbridge</td><td class="num">2,400</td><td class="num">8</td><td>Medium</td><td class="num">None</td><td>Rejected: paused</td></tr>
+<tr><td>Direct to Jebel Ali via Hormuz</td><td class="num">3,100</td><td class="num">6</td><td>High</td><td class="num">None</td><td>Rejected: security risk and fee</td></tr>
+</tbody></table>
+<p>Score = days × 120 + cost + risk (medium 400, high 2,000) + 150 if documents must change. For Fujairah: 1,080 + 2,650 + 400 + 150 = 4,280.</p>
+${note("Useful when presenting.", "Sohar is cheaper and one day faster than Fujairah. A simple price comparison would choose it. The agent refuses it because the carrier is not running it.")}`,
+  },
+  {
+    id: "shipment",
+    title: "Inspect one shipment",
+    body: `
+<p>Click a shipment reference on the dashboard. The page shows its timeline, its four documents, a document check and all five route options.</p>
+${img("shipment", "Shipment page for RO-TW-2088 with timeline and documents", "RO-TW-2088. The planted instruction in the bill of lading is shown as plain text and has no effect.")}
+<p>Use this page to answer "why not that route?" The <strong>Status</strong> column gives the reason for each rejected route. "Open for comparison" means the route can be used.</p>
+${img("routes", "Route options with cost, days, risk and status", "Route options for one shipment. All values are simulated.")}
+<p>Click <strong>Back to dashboard</strong> to return.</p>`,
+  },
+  {
+    id: "approve",
+    title: "Approve, edit or reject drafts",
+    body: `
+<p>Each run writes two drafts per affected shipment: one to the carrier and one to the supplier. That makes six drafts.</p>
+${img("drafts", "Draft communications with Approve and Reject buttons", "Drafts waiting for a decision.")}
+<table><thead><tr><th>To do this</th><th>Do this</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Approve</td><td>Click <strong>Approve to simulated outbox</strong></td><td>The draft is queued in this sandbox and the "queued" count rises by one. No email is sent.</td></tr>
+<tr><td>Edit</td><td>Change the text in the box, then approve</td><td>Your version is saved and approved. Edits are not saved until you approve.</td></tr>
+<tr><td>Reject</td><td>Click <strong>Reject</strong></td><td>The draft is marked rejected and the outbox does not change.</td></tr>
+</tbody></table>
+<h3>Check the record</h3>
+<p><strong>Action history</strong> at the bottom of the dashboard lists what the agent did and what you decided, newest first. Times are in UTC, four hours behind Dubai.</p>
+${img("history", "Action history with one approval and one agent run", "One agent run, followed by one approval.")}
+${note("Running the agent again replaces drafts.", "A new run removes drafts you have not approved, including rejected ones. Approved drafts stay.")}`,
+  },
+  {
+    id: "replan",
+    title: "Replan when a quote is withdrawn",
+    body: `
+<p>Conditions change. This button shows what happens when a carrier withdraws the recommended option.</p>
+<ol><li>Click <strong>Replay with withdrawn quote</strong>.</li><li>Find the step "Quote invalidated" in the workspace.</li><li>Read the new recommendations.</li></ol>
+<div class="two" style="grid-template-columns: 62mm 1fr">
+${img("replan", "Recommendations after the Fujairah quote is withdrawn", "After the quote is withdrawn.")}
+<div><h3>Expect a worse option</h3><p>With Fujairah gone, the agent recommends waiting at the current gateway: 24 days, USD 1,800, high risk.</p><p>That is the right result under the rules. The faster choice, air freight, costs USD 9,800 and ranks below waiting. The agent shows the trade-off, and the decision is yours.</p><p>If you would choose air instead, reject the drafts. You cannot select a different route in this version.</p></div></div>
+${note("The withdrawal stays in place.", "Fujairah remains unavailable for later runs in this sandbox. Click <strong>Reset demo</strong> to bring it back.")}`,
+  },
+  {
+    id: "outage",
+    title: "When the AI service fails",
+    body: `
+<p>Click <strong>Simulate AI outage</strong> to show how the app behaves when the AI service cannot be reached. The agent stops, says so and does not invent a recovery.</p>
+${img("outage", "Outage message with the Play labelled recorded run button", "The outage message and the recorded-run button.")}
+<p>Click <strong>Play labelled recorded run</strong> to continue the demonstration. It uses the same tools and rules, is clearly labelled as a recorded run and still needs your approval.</p>`,
+  },
+  {
+    id: "judges",
+    title: "Reset, sign out and judge access",
+    follow: true,
+    body: `
+<table><thead><tr><th>Action</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Reset demo</td><td>Restores your sandbox to the starting scenario. It clears drafts, approvals and history.</td></tr>
+<tr><td>Sign out</td><td>Returns to the sign-in screen.</td></tr>
+<tr><td>Judge sign-in</td><td>Use any username that starts with <code>judge</code>, such as <code>judge-1</code>, with the judge password from <code>.env</code>. Each sign-in gets its own sandbox, so judges cannot affect each other.</td></tr>
+</tbody></table>
+<p>The app is not hosted yet. For now, judges can only use it on this computer.</p>`,
+  },
+  {
+    id: "present",
+    title: "Present the demo in two minutes",
+    body: `
+<p>Before you start, sign in, click <strong>Reset demo</strong> and check that the outbox shows "0 queued".</p>
+<table><thead><tr><th>Time</th><th>Do</th><th>Say</th></tr></thead><tbody>
+<tr><td>0:00</td><td>Show the dashboard and the disruption notice</td><td>"A congestion notice has arrived. Three simulated shipments are waiting at Khor Fakkan and Fujairah."</td></tr>
+<tr><td>0:15</td><td>Click <strong>Run recovery agent</strong> and scroll through the steps</td><td>"The agent rejects Sohar because the carrier paused it. It also flags paperwork that still names Jebel Ali."</td></tr>
+<tr><td>0:50</td><td>Approve one draft and show "1 queued"</td><td>"The agent can draft. It cannot send. I decide."</td></tr>
+<tr><td>1:20</td><td>Click <strong>Replay with withdrawn quote</strong></td><td>"The Fujairah quote has been withdrawn, so the agent compares the routes again."</td></tr>
+<tr><td>1:45</td><td>Return to the top of the dashboard</td><td>"It prepares a recovery that a Dubai importer can approve. It does not book, pay or file customs."</td></tr>
+</tbody></table>
+<h3>Questions you may get</h3>
+<p><strong>Is this live data?</strong> No. The shipments, quotes and documents are simulated. The notice is based on public carrier updates.</p>
+<p><strong>Where is the AI?</strong> The agent runs a sequence of tools and stops for approval. An AI model can be connected to plan and explain. It is not connected in this demo, and it could not change the costs, days or route rules.</p>
+<p><strong>Does it predict customs clearance?</strong> No. It does not predict clearance time or duty.</p>
+<p><strong>Has it saved anyone money?</strong> Not yet. There are no customer results. The 90-day delay is the reason for building it, not a result.</p>`,
+  },
+  {
+    id: "trouble",
+    title: "Fix common problems",
+    body: `
+<table class="wrap"><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+<tr><td>The page does not open</td><td>Check that PowerShell is still running <code>npm run dev</code>. If not, start it again.</td></tr>
+<tr><td>"Those details were not accepted."</td><td>Check the username and password in <code>.env</code>. Restart the app if you changed them.</td></tr>
+<tr><td>PowerShell does not recognise <code>npm</code></td><td>Install Node.js 22 or later, then close PowerShell and open it again.</td></tr>
+<tr><td>Fujairah is always rejected</td><td>The withdrawn quote is still active. Click <strong>Reset demo</strong>.</td></tr>
+<tr><td>My drafts have disappeared</td><td>A new run replaces drafts you have not approved, and a new sign-in opens a new sandbox. Run the agent again.</td></tr>
+<tr><td>Nothing works as expected</td><td>Stop the app with <code>Ctrl+C</code>. Run <code>npm run reset</code>, then <code>npm run dev</code>. This deletes every sandbox and starts clean.</td></tr>
+</tbody></table>`,
+  },
+  {
+    id: "words",
+    title: "Shipping and app terms",
+    follow: true,
+    body: `
+<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Bill of lading</td><td>The carrier's document for the cargo. It names the port where the goods will be unloaded.</td></tr>
+<tr><td>Bonded truck</td><td>A truck that moves goods under customs control before duty is settled.</td></tr>
+<tr><td>Discharge port</td><td>The port where the cargo is unloaded from the ship.</td></tr>
+<tr><td>Gateway</td><td>The port where cargo enters the region, such as Khor Fakkan or Fujairah.</td></tr>
+<tr><td>Landbridge</td><td>A route that unloads at one port and finishes the journey by road.</td></tr>
+<tr><td>Sandbox</td><td>Your own separate copy of the demo data.</td></tr>
+<tr><td>Simulated outbox</td><td>The list of drafts you have approved. Nothing in it is sent.</td></tr>
+</tbody></table>`,
+  },
+];
+
+const handbook = page(
+  "Resolve Ops Logistics Handbook",
+  "Resolve Ops Logistics Handbook",
+  `<div class="cover"><h1>Handbook</h1><p>Resolve Ops Logistics</p><p>How to run a recovery, review it and present it with confidence.</p><div class="foot">Championship demo edition, ${EDITION}<br>All shipment, quote and document data is simulated.</div></div>
+<section><h2>Contents</h2><ol class="toc">${chapters.map((c, i) => `<li><a href="#${c.id}"><b>${i + 1}</b>${c.title}</a></li>`).join("")}</ol>
+${note("Short on time?", "Read chapters 4 and 7 to use the app, and chapter 11 to present it.")}</section>
+${chapters.map((c, i) => `<section class="${c.follow ? "follow" : "chapter"}" id="${c.id}"><h2>${i + 1}. ${c.title}</h2>${c.body}</section>`).join("")}`
+);
+
+// Quick guide ---------------------------------------------------------------
+const quick = page(
+  "Resolve Ops Logistics Quick Guide",
+  `Resolve Ops Logistics Quick Guide, ${EDITION}. All data is simulated.`,
+  `
+<h1>Quick Guide</h1>
+<p>Get Resolve Ops Logistics running on Windows and complete your first recovery. All shipment data is simulated, and nothing is ever sent.</p>
+<h3>1. Install, first time only</h3>
+<p>You need Node.js 22 or later. Open PowerShell in <code>c:\\data\\resolve_ops</code> and run:</p>
+<pre>npm install
+npm run setup</pre>
+<p>Setup creates a <code>.env</code> file if there isn't one. Open it and replace the placeholder values for <code>DEMO_PASSWORD</code>, <code>JUDGE_PASSWORD</code> and <code>SESSION_SECRET</code>. Do not reuse a real password.</p>
+<h3>2. Start</h3>
+<pre>npm run dev</pre>
+<p>Open <code>http://localhost:3000</code> and sign in with <code>DEMO_USER</code> and <code>DEMO_PASSWORD</code> from <code>.env</code>. To stop the app, press <code>Ctrl+C</code> in PowerShell.</p>
+<h3>3. Know the buttons</h3>
+${img("dashboard-top", "Dashboard header with five action buttons", "The buttons at the top of the dashboard.")}
+<table><tbody>
+<tr><td>Run recovery agent</td><td>Finds affected shipments, compares routes, checks documents and writes drafts</td></tr>
+<tr><td>Replay with withdrawn quote</td><td>Removes the Fujairah option and compares the routes again</td></tr>
+<tr><td>Simulate AI outage</td><td>Shows the agent stopping safely, then offers a labelled recorded run</td></tr>
+<tr><td>Reset demo</td><td>Restores the starting scenario and clears drafts and history</td></tr>
+<tr><td>Sign out</td><td>Ends the session. The next sign-in starts fresh.</td></tr>
+</tbody></table>
+<section class="chapter">
+<h2>Your first recovery</h2>
+<ol>
+<li>Click <strong>Run recovery agent</strong> and wait for "Recovery prepared."</li>
+<li>In <strong>Agent workspace</strong>, check that three shipments are matched, Sohar is rejected and documents naming Jebel Ali are flagged.</li>
+<li>Read the recommendation: Fujairah and bonded truck, 9 days, USD 2,650, medium risk.</li>
+<li>Click a shipment reference to see its timeline, documents and all five routes. Then return to the dashboard.</li>
+<li>Under <strong>Draft communications</strong>, edit a draft if you like. Click <strong>Approve to simulated outbox</strong> or <strong>Reject</strong>.</li>
+<li>Check that <strong>Human control</strong> shows "1 queued" after one approval.</li>
+<li>Click <strong>Replay with withdrawn quote</strong>. The recommendation changes to waiting: 24 days, USD 1,800, high risk.</li>
+<li>Click <strong>Reset demo</strong> before the next demonstration.</li>
+</ol>
+${img("drafts", "Draft communications with Approve and Reject buttons", "You decide on every draft.", "128mm")}
+<h3>If something goes wrong</h3>
+<table><tbody>
+<tr><td>Page does not open</td><td>Check that <code>npm run dev</code> is still running in PowerShell.</td></tr>
+<tr><td>Sign-in fails</td><td>Check <code>.env</code>, then restart the app.</td></tr>
+<tr><td>Fujairah stays rejected</td><td>Click <strong>Reset demo</strong>.</td></tr>
+<tr><td>Need a clean start</td><td>Stop the app, run <code>npm run reset</code>, then <code>npm run dev</code>. This deletes every sandbox.</td></tr>
+</tbody></table>
+<p><strong>For judges:</strong> sign in with any username that starts with <code>judge</code> and the judge password. Every sign-in has its own sandbox.</p>
+</section>`,
+  "@page { margin: 16mm 20mm 16mm } h3 { margin-top: 4.5mm } td:first-child { white-space: nowrap; width: 52mm }"
+);
 
 async function main() {
-  await writePdf("quickstart.pdf", "Quick start", [
-    {
-      heading: "Install and run",
-      body: "Install Node.js 22 or later. In the project folder run: copy .env.example .env, npm install, npm run setup, npm run reset, npm run dev. Open http://localhost:3000 and sign in with the demo values from .env.",
-      image: "docs/images/login.png",
-    },
-    {
-      heading: "First demonstration",
-      body: "Click Run recovery agent. Confirm three affected shipments, the rejected Sohar route and the document mismatch. Approve or reject a draft. Replay with withdrawn quote. Reset demo when finished.",
-      image: "docs/images/dashboard.png",
-    },
-  ]);
-
-  await writePdf("handbook.pdf", "Heidi handbook", [
-    {
-      heading: "Open the workspace",
-      body: "Start the app, open http://localhost:3000 and sign in. The banner says the shipment data is simulated. A judge username that starts with judge opens a separate sandbox.",
-      image: "docs/images/login.png",
-    },
-    {
-      heading: "Read the dashboard",
-      body: "The dashboard shows the disruption source and date, three affected shipments, one delivered control shipment, and a schematic map. The map is not live tracking.",
-      image: "docs/images/dashboard.png",
-    },
-    {
-      heading: "Run the agent",
-      body: "Click Run recovery agent. The workspace lists each tool step and source. The agent rejects paused routes, flags document mismatches and ignores hidden instructions in documents.",
-      image: "docs/images/workspace.png",
-    },
-    {
-      heading: "Inspect a shipment",
-      body: "Open a shipment reference to see the timeline, simulated documents and route comparison. Cost, days and risk come from stored route records.",
-      image: "docs/images/shipment.png",
-    },
-    {
-      heading: "Approve or reject",
-      body: "Edit a draft if needed. Approve writes only to the simulated outbox. Reject leaves the outbox unchanged. The action history records the decision. The agent cannot send, book, pay or file customs.",
-    },
-    {
-      heading: "Replan, outage and reset",
-      body: "Replay with withdrawn quote makes the agent compare routes again. Simulate AI outage shows a clear failure and offers a labelled recorded run. Reset demo restores the starting scenario.",
-      image: "docs/images/routes.png",
-    },
-  ]);
-
-  await writePdf("pitch-deck.pdf", "Resolve Ops Logistics pitch deck", [
-    { heading: "Cover", body: "Resolve Ops Logistics. An import-recovery agent for Dubai importers. Best Business AI Agent." },
-    { heading: "1. Business concept and agent", body: "When a route breaks, the agent finds affected shipments, compares workable alternatives, checks paperwork and prepares a recovery for approval." },
-    { heading: "2. Problem and solution", body: "Heidi experienced a delay of around 90 days and needed alternative routing. December 2026 carrier updates described constrained Gulf gateways." },
-    { heading: "4. How the agent works and demo", body: "Embed the two-minute demo on this slide. Show trigger, tools, rejected route, document mismatch, approval and replan.", image: "docs/images/workspace.png" },
-    { heading: "3. Customers and market", body: "Small and mid-sized Dubai importers on China, Taiwan and USA corridors. No interview results are claimed yet." },
-    { heading: "5. Architecture and safety", body: "Next.js, SQLite, rule engine, optional AI explanation, server approval gate. No send, book or pay tool." },
-    { heading: "6. Performance metrics", body: "Local tests cover matching, paused routes, approval, hidden instructions, judge isolation and replan. These are test results, not customer outcomes." },
-    { heading: "7. User validation", body: "Grounded in Heidi's experience and dated public sources. Importer conversations are still outstanding." },
-    { heading: "8. Differentiation and competition", body: "Existing control towers sell disruption tools. A Resolve Ops route counts only if documents, arrival port and carrier rules support it." },
-    { heading: "9. Revenue model", body: "Proposed monthly subscription for SME importers. No current revenue is claimed." },
-    { heading: "10. Go-to-market", body: "Start in Dubai on the three demo corridors. Expand by corridor after the recovery workflow is trusted." },
-    { heading: "11. Roadmap", body: "Now: labelled recovery demo. Next: hosted judge access and importer file import. Later: other Resolve Ops products." },
-    { heading: "12. Founders and team", body: "Heidi is the registered participant and presenter. Team naming is confirmed only for registered members." },
-    { heading: "Thank you", body: "Resolve Ops Logistics prepares a recovery the importer can approve." },
-  ]);
-
-  console.log("Wrote docs/pdf/quickstart.pdf, handbook.pdf and pitch-deck.pdf");
+  const browser = await puppeteer.launch({ executablePath: findBrowser(), headless: true });
+  try {
+    for (const [file, html] of [["handbook.pdf", handbook], ["quickstart.pdf", quick]]) {
+      const tab = await browser.newPage();
+      await tab.setContent(html, { waitUntil: "load" });
+      await tab.pdf({ path: path.join(outDir, file), preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+      await tab.close();
+      console.log(`Wrote docs/pdf/${file}`);
+    }
+  } finally {
+    await browser.close();
+  }
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

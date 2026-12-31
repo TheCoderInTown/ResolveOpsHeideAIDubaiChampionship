@@ -47,9 +47,9 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for the full setup.
 | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Demo script |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting and rollback |
 | [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) | Submission readiness |
-| [docs/pdf/handbook.pdf](docs/pdf/handbook.pdf) | Illustrated handbook |
-| [docs/pdf/quickstart.pdf](docs/pdf/quickstart.pdf) | Illustrated quick start |
-| [submission/pitch-deck.html](submission/pitch-deck.html) | Pitch deck |
+| [docs/pdf/handbook.pdf](docs/pdf/handbook.pdf) | Illustrated handbook, 13 chapters |
+| [docs/pdf/quickstart.pdf](docs/pdf/quickstart.pdf) | Two-page quick guide |
+| [submission/pitch-deck.pptx](submission/pitch-deck.pptx) | Pitch deck, 14 slides with speaker notes. Replaces the earlier HTML and PDF drafts |
 
 ## Status
 

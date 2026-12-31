@@ -11,7 +11,9 @@
     "reset": "tsx scripts/reset.mjs",
     "test": "tsx --test tests/*.test.ts",
     "demo:repeat": "tsx scripts/repeat-demo.ts",
-    "guides": "tsx scripts/generate-guides.ts"
+    "screenshots": "tsx scripts/capture-screenshots.ts",
+    "guides": "tsx scripts/generate-guides.ts",
+    "deck": "tsx scripts/generate-deck.ts"
   },
   "dependencies": {
     "next": "15.5.9",
@@ -28,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.9",
+    "jszip": "^3.10.2",
     "pptxgenjs": "^4.0.1",
     "puppeteer-core": "^26.3.0",
     "tailwindcss": "^4",

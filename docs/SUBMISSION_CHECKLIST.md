@@ -9,7 +9,7 @@ Deadline: 4 January 2027, 23:59 GST.
 | Confirm portal deadline | done | Howspace, submission guide and Awards Platform agree on 4 January 2027, 23:59 GST |
 | Working prototype | local done | Hosted judge link waiting for price approval |
 | Judge access method | local only | Demo and judge passwords live in `.env` |
-| Pitch deck, 12 to 15 slides | draft ready | `submission/pitch-deck.html` and `docs/pdf/pitch-deck.pdf`. Embed the demo on slide 4 after recording |
+| Pitch deck, 12 to 15 slides | draft ready | `submission/pitch-deck.pptx`, 14 slides. Insert the demo video on section 4 (the fifth slide, after the cover) once recorded. The HTML and PDF decks are earlier drafts |
 | Two-minute demo video | script ready | Heidi records; face overlay requested by the guide |
 | Six-minute pitch video | script ready | Heidi's face must appear |
 | Unlisted video link | not started | YouTube, Vimeo or Canva |

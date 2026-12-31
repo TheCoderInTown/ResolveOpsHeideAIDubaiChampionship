@@ -15,7 +15,7 @@ process.loadEnvFile(path.join(root, ".env"));
 
 const base = process.env.APP_URL || "http://localhost:3000";
 
-async function shot(page: Page, name: string, selector?: string, maxHeight?: number) {
+async function shot(page: Page, name: string, selector?: string, maxHeight?: number, pad = 0) {
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
   const file = path.join(outDir, `${name}.png`) as `${string}.png`;
   if (!selector) {
@@ -31,7 +31,12 @@ async function shot(page: Page, name: string, selector?: string, maxHeight?: num
     await page.screenshot({
       path: file,
       captureBeyondViewport: true,
-      clip: { ...box, height: maxHeight ? Math.min(box.height, maxHeight) : box.height },
+      clip: {
+        x: box.x - pad,
+        y: box.y - pad,
+        width: box.width + pad * 2,
+        height: (maxHeight ? Math.min(box.height, maxHeight) : box.height) + pad * 2,
+      },
     });
   }
   console.log(`Wrote ${name}.png`);
@@ -75,19 +80,20 @@ async function main() {
     await clickButton(page, "Open workspace");
     await waitForText(page, "Run recovery agent");
     await shot(page, "dashboard");
+    await shot(page, "dashboard-top", ".topbar", undefined, 20);
     await shot(page, "shipments", await tagCard(page, "Shipments", "shipments"));
 
     await clickButton(page, "Run recovery agent");
     await waitForText(page, "Stop for approval");
     await shot(page, "workspace", await tagCard(page, "Agent workspace", "workspace"), 860);
-    // Decision steps only: from "Match affected shipments" to the first recommendation.
+    // Decision steps only: from the rejected route to the first recommendation.
     await page.evaluate(() => {
       const items = [...document.querySelectorAll("ol > li")];
-      const first = items.findIndex((li) => li.textContent?.startsWith("Match affected shipments"));
+      const first = items.findIndex((li) => li.textContent?.startsWith("Reject paused route"));
       const last = items.findIndex((li) => li.textContent?.startsWith("Recommend "));
       const wrap = document.createElement("div");
       wrap.setAttribute("data-shot", "decisions");
-      wrap.style.cssText = "background:#0e1c30;padding:22px 24px 10px;width:700px";
+      wrap.style.cssText = "background:#0e1c30;padding:24px 26px 12px;width:600px";
       items.slice(first, last + 1).forEach((li) => wrap.appendChild(li.cloneNode(true)));
       wrap.querySelectorAll("li").forEach((li) => (li.style.listStyle = "none"));
       document.body.appendChild(wrap);

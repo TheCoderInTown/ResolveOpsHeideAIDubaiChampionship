@@ -11,4 +11,6 @@
 - Resolve Ops Logistics local MVP: synthetic shipments, recovery agent, rule engine, approval gate, judge sandboxes and dashboard.
 - Automated acceptance tests, including hidden instructions, AI outage, recorded-run fallback and concurrent judge sessions.
 - Heidi quick-start and handbook drafts, pitch deck, demo script and pitch script.
+- PowerPoint pitch deck with speaker notes, in the official slide order, built with `npm run deck`.
+- Rewritten handbook and two-page quick guide, built with `npm run guides`. Screenshots are refreshed with `npm run screenshots`.
 - GitHub remote approved for clone-and-deploy, with Hermes pull instructions in `docs/DEPLOYMENT.md`. Hosting is still not live.

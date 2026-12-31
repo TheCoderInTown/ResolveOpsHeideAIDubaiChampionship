@@ -3,7 +3,9 @@
  * Slide order and numbering follow the official submission guide:
  * cover, sections 1 to 12, thank-you slide.
  */
+import fs from "node:fs";
 import path from "node:path";
+import JSZip from "jszip";
 import PptxGenJS from "pptxgenjs";
 
 const root = process.cwd();
@@ -38,7 +40,7 @@ pptx.author = "Resolve Ops";
 pptx.company = "Resolve Ops";
 pptx.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
-function master(title: string, background: string, titleColor: string, footColor: string) {
+function master(title: string, background: string, titleColor: string, footColor: string, titleBox = { x: 0.7, y: 0.5, w: 11.9, h: 1.1, fontSize: 30 }) {
   pptx.defineSlideMaster({
     title,
     background: { color: background },
@@ -46,7 +48,7 @@ function master(title: string, background: string, titleColor: string, footColor
       { text: { text: "Resolve Ops Logistics", options: { x: 0.7, y: 6.95, w: 4, h: 0.3, fontFace: BODY, fontSize: 11, color: footColor, margin: 0 } } },
       {
         placeholder: {
-          options: { name: "title", type: "title", x: 0.7, y: 0.5, w: 11.9, h: 1.1, fontFace: HEAD, fontSize: 30, color: titleColor, align: "left", valign: "top", margin: 0 },
+          options: { name: "title", type: "title", ...titleBox, fontFace: HEAD, color: titleColor, align: "left", valign: "top", margin: 0 },
           text: "",
         },
       },
@@ -55,6 +57,15 @@ function master(title: string, background: string, titleColor: string, footColor
 }
 master("LIGHT", C.white, C.ink, C.muted);
 master("DARK", C.navy, C.pale, C.paleMuted);
+master("COVER", C.navy, C.pale, C.navy, { x: 0.7, y: 1.55, w: 6.2, h: 0.8, fontSize: 38 });
+master("CLOSING", C.navy, C.pale, C.navy, { x: 0.7, y: 2.1, w: 11.5, h: 0.9, fontSize: 44 });
+
+/** Size of a PNG scaled to fit a box, keeping its proportions. */
+function fit(name: string, maxW: number, maxH: number) {
+  const header = fs.readFileSync(image(name));
+  const ratio = header.readUInt32BE(16) / header.readUInt32BE(20);
+  return maxW / ratio <= maxH ? { w: maxW, h: maxW / ratio } : { w: maxH * ratio, h: maxH };
+}
 
 type Slide = ReturnType<typeof pptx.addSlide>;
 
@@ -104,8 +115,8 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 
 // Cover ---------------------------------------------------------------------
 {
-  const slide = pptx.addSlide({ masterName: "DARK" });
-  slide.addText("Resolve Ops Logistics", { placeholder: "title", x: 0.7, y: 1.55, w: 5.9, h: 0.8, fontSize: 40 } as TextOptions);
+  const slide = pptx.addSlide({ masterName: "COVER" });
+  slide.addText("Resolve Ops Logistics", { placeholder: "title" });
   say(slide, "When a shipping route breaks, Dubai importers get a recovery they can approve.", 0.7, 2.6, 5.3, 1.5, { fontSize: 24, color: C.pale });
   say(slide, "Presented by Heidi", 0.7, 4.6, 5.3, 0.35, { fontSize: 16, color: C.pale });
   say(slide, "Create AI Agents Championship\nBest Business AI Agent", 0.7, 5.0, 5.3, 0.7, { fontSize: 16, color: C.paleMuted });
@@ -166,7 +177,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "2  Problem and solution",
-    "A tracking alert says you are late. It does not say which route still works.",
+    "A tracking alert says you are late, not which route still works",
     "My delay was around 90 days. This is still happening. On 23 December, Maersk reported congestion at Khor Fakkan, paused landside bookings from Sohar and Salalah to the UAE, and a one-thousand-dollar fee per container through Hormuz. A cheap route is useless if the carrier has paused it, or if the bill of lading names the wrong port."
   );
   say(slide, "~90 days", 0.7, 1.95, 4, 0.95, { fontFace: HEAD, fontSize: 54, color: C.teal });
@@ -191,7 +202,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "3  Customers and market",
-    "Our first customer is the small importer with no logistics control tower",
+    "Our first customer: small importers with no control tower",
     "The buyer is a small or mid-sized company importing into Dubai. When a route breaks, the owner or one operations person has to sort it out. Small and medium firms are about 98 percent of Dubai's private sector. Not all of them import, so I treat these numbers as context, not as my market size."
   );
   const stats = [
@@ -225,7 +236,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
     "[Presenter: insert the two-minute demo video over the screenshot on this slide: Insert > Video > This Device. All data on screen is simulated.]\n\nWatch four things. The agent finds three affected shipments. It rejects the Sohar route because the carrier paused it. It flags documents that still name Jebel Ali. And nothing is queued until I approve it.",
     true
   );
-  slide.addImage({ path: image("decisions.png"), x: 0.7, y: 1.55, w: 6.9, h: 5.0, sizing: { type: "contain", w: 6.9, h: 5.0 }, altText: "Agent workspace: matched shipments, compared routes, rejected Sohar route, document mismatch and Fujairah recommendation. Simulated data." });
+  slide.addImage({ path: image("decisions.png"), x: 0.7, y: 1.6, ...fit("decisions.png", 6.9, 4.9), altText: "Agent workspace: rejected Sohar route, document mismatch and Fujairah recommendation. Simulated data." });
   const beats = [
     ["0:00", "Notice arrives", "Three simulated shipments are waiting at Khor Fakkan and Fujairah."],
     ["0:15", "Agent works", "Matches cargo, rejects paused Sohar, flags documents naming Jebel Ali."],
@@ -263,7 +274,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   box("Recovery agent", "Plans, calls tools, stops", 4.0, top, 2.6, C.teal, C.white);
   box("Approval gate", "Checked on the server", 7.4, top, 2.4, C.ink, C.white);
   box("Simulated outbox", "Nothing is really sent", 10.5, top, 2.1, C.tint, C.ink);
-  box("AI model (optional)", "Explains only", 0.7, bottom, 2.5, C.white, C.body, true);
+  box("AI model (optional)", "Plans and explains", 0.7, bottom, 2.5, C.white, C.body, true);
   box("Rule engine, six tools", "Cost, days, feasibility", 4.0, bottom, 2.6, C.tint, C.ink);
   box("SQLite database", "One sandbox per login", 7.4, bottom, 2.4, C.tint, C.ink);
   arrow(3.2, top + 0.475, 0.8, 0);
@@ -291,7 +302,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "6  Performance metrics",
-    "Every local test passes, and the recovery repeats ten times out of ten",
+    "All nine tests pass, and ten recovery runs in a row succeed",
     "All nine automated tests pass. The full recovery ran ten times in a row without a failure. It found all three affected shipments and left the delivered one alone. Nothing entered the outbox without approval. These are local test results on simulated data, not customer outcomes."
   );
   const stats = [
@@ -325,18 +336,18 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   const slide = newSlide(
     "7  User validation",
     "The problem is real. Demand is what we test next.",
-    "I want to be clear about what is proven. The problem is real: I lived it, and carriers are publishing these restrictions now. The prototype works in local tests. What I have not proven yet is demand from other importers. That is the next step, and these are the questions I will ask."
+    "I want to be clear about what is proven. The problem is real: I lived it, and Maersk published these restrictions last week. The prototype works in local tests. What I have not proven yet is demand from other importers. That is the next step, and these are the questions I will ask."
   );
   head(slide, "What we know", 0.7, 1.75, 5.4, { fontSize: 20, color: C.teal });
   say(slide, list([
     "Heidi lived through a delay of around 90 days and needed another route",
-    "Carriers are publishing paused routes and port changes right now",
+    "Maersk is publishing paused routes and port changes right now",
     "The prototype completes the full recovery in local tests",
   ]), 0.7, 2.3, 5.4, 2.2, { fontSize: 18 });
   head(slide, "What we still have to prove", 7.0, 1.75, 5.6, { fontSize: 20, color: C.darkAmber });
   say(slide, list([
     "That other Dubai importers have this problem often enough to pay",
-    "That they trust a recommendation enough to act on it",
+    "That they would act on a recommendation",
     "How much time a prepared recovery saves them",
   ]), 7.0, 2.3, 5.6, 2.2, { fontSize: 18 });
   slide.addShape("rect", { x: 0.7, y: 4.65, w: 11.9, h: 1.75, fill: { color: C.tint } });
@@ -348,7 +359,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "8  Differentiation and competition",
-    "Sohar looks cheaper and faster than our pick. The agent still refuses it.",
+    "Sohar is cheaper and faster than our pick. The agent refuses it.",
     "This is the difference in one table. Sohar costs less than Fujairah and is a day faster. A simple comparison would choose it. But the carrier has paused it, so it is not a real option. Our agent rejects it, recommends Fujairah, and tells me which documents must change first. project44, FourKites and Flexport already sell disruption tools. We focus on the decision a small importer has to make."
   );
   const row = (name: string, cost: string, days: string, risk: string, verdict: string, tone?: "good" | "bad"): Cell[] => {
@@ -358,21 +369,21 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
       { text: name, options: strong },
       { text: cost, options: { ...strong, align: "right" } },
       { text: days, options: { ...strong, align: "right" } },
-      { text: risk, options: strong },
+      { text: risk, options: { ...strong, margin: [0.04, 0.1, 0.04, 0.4] } },
       { text: verdict, options: { ...fill, bold: Boolean(tone), color: tone === "good" ? C.teal : tone === "bad" ? C.red : C.body } },
     ];
   };
   table(
     slide,
     [
-      ["Route option", { text: "Cost, USD", options: { align: "right" } }, { text: "Days", options: { align: "right" } }, "Risk", "Agent's verdict"],
+      ["Route option", { text: "Cost, USD", options: { align: "right" } }, { text: "Days", options: { align: "right" } }, { text: "Risk", options: { margin: [0.04, 0.1, 0.04, 0.4] } }, "Agent's verdict"],
       row("Sohar landbridge", "2,400", "8", "Medium", "Rejected: paused by carrier", "bad"),
       row("Fujairah and bonded truck", "2,650", "9", "Medium", "Recommended, after document updates", "good"),
       row("Wait at current gateway", "1,800", "24", "High", "Workable, ranked second"),
       row("Air from origin", "9,800", "4", "Low", "Workable, ranked third"),
       row("Direct to Jebel Ali via Hormuz", "3,100", "6", "High", "Rejected: security risk and extra fee"),
     ],
-    0.7, 1.75, [3.7, 1.4, 1.0, 1.4, 4.4], { rowH: 0.48, fontSize: 16 }
+    0.7, 1.75, [3.6, 1.3, 0.9, 1.7, 4.4], { rowH: 0.48, fontSize: 16 }
   );
   head(slide, "Against larger platforms", 0.7, 5.0, 5.4);
   say(slide, "project44, FourKites and Flexport already sell disruption tools. We start with importers who cannot justify an enterprise platform.", 0.7, 5.4, 5.5, 1.0, { fontSize: 15 });
@@ -385,7 +396,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "9  Revenue model",
-    "A monthly subscription, on running costs of a few dollars",
+    "A monthly subscription with a small running cost",
     "The model is a monthly subscription per importing company. I am not claiming revenue, and I will set the price after speaking with importers. Running costs are low because ordinary code does the calculations and the AI model only explains. Keeping the demo online until the finale should cost at most about 45 dollars, before storage and tax."
   );
   head(slide, "How we earn", 0.7, 1.75, 5, { fontSize: 20, color: C.teal });
@@ -415,7 +426,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 {
   const slide = newSlide(
     "10  Go-to-market",
-    "Start with importers Heidi can reach, then grow one corridor at a time",
+    "Start with importers Heidi can reach, then add corridors",
     "I start with importers I can speak to directly. First I listen. Then I run a small pilot on the three corridors we already model. I add a corridor only when the recovery workflow is trusted on the ones before it."
   );
   const stages = [
@@ -425,7 +436,7 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
   ];
   stages.forEach(([title, who, text], i) => {
     const x = 0.7 + i * 4.05;
-    slide.addText(title, { shape: "homePlate", x, y: 1.9, w: 3.85, h: 0.8, fill: { color: [C.teal, "17566B", C.ink][i] }, color: C.white, fontFace: BODY, fontSize: 20, bold: true, align: "left", valign: "middle", margin: [0, 0, 0, 0.2] });
+    slide.addText(title, { shape: "homePlate", x, y: 1.9, w: 3.85, h: 0.8, fill: { color: [C.teal, "17566B", C.ink][i] }, color: C.white, fontFace: BODY, fontSize: 20, bold: true, align: "left", valign: "middle", margin: 12 });
     head(slide, who, x, 2.95, 3.7);
     say(slide, text, x, 3.4, 3.5, 1.4, { fontSize: 17 });
   });
@@ -481,12 +492,26 @@ function table(slide: Slide, rows: Array<Array<string | Cell>>, x: number, y: nu
 
 // Thank you -----------------------------------------------------------------
 {
-  const slide = pptx.addSlide({ masterName: "DARK" });
-  slide.addText("Thank you", { placeholder: "title", x: 0.7, y: 2.1, w: 11.5, h: 0.9, fontSize: 44 } as TextOptions);
+  const slide = pptx.addSlide({ masterName: "CLOSING" });
+  slide.addText("Thank you", { placeholder: "title" });
   say(slide, "When the route breaks, the importer should have a recovery to approve, not another alert to read.", 0.7, 3.3, 9.2, 1.3, { fontSize: 24, color: C.pale });
   say(slide, "Resolve Ops Logistics. All shipment, quote and document data shown is simulated.", 0.7, 5.0, 10, 0.4, { fontSize: 16, color: C.paleMuted });
   slide.addNotes("When the route breaks, I want a recovery to approve, not another alert to read. That is Resolve Ops Logistics. Thank you.");
 }
 
-const output = path.join(root, "submission", "pitch-deck.pptx");
-pptx.writeFile({ fileName: output }).then(() => console.log(`Wrote ${output}`));
+/** PptxGenJS declares slide masters that are not in the package. Strict viewers reject that, so drop them. */
+async function save() {
+  const output = path.join(root, "submission", "pitch-deck.pptx");
+  const zip = await JSZip.loadAsync((await pptx.write({ outputType: "nodebuffer" })) as Buffer);
+  const typesFile = "[Content_Types].xml";
+  const types = await zip.file(typesFile)!.async("string");
+  zip.file(typesFile, types.replace(/<Override PartName="\/([^"]+)"[^>]*\/>/g, (entry, part: string) => (zip.file(part) ? entry : "")));
+  for (const entry of Object.values(zip.files)) if (entry.dir) delete zip.files[entry.name];
+  fs.writeFileSync(output, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log(`Wrote ${output}`);
+}
+
+save().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
